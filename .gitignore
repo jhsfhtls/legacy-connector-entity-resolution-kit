@@ -1,0 +1,29 @@
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime & SQLite WAL
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets & environment
+.env
+.env.*
+
+# --- AI SATELLITE SHIELD ---
+CLAUDE.md
+AGENTS.md
+.windsurfrules
+.cursor/
+.github/copilot-instructions.md
