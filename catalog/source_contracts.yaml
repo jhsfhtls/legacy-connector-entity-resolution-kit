@@ -1,0 +1,48 @@
+apiVersion: v3.1.0
+kind: DataContract
+id: lce-kit-legacy-sources
+version: 1.0.0
+status: active
+drift_policy:
+  allow_additive_nullable_columns: true
+  quarantine_on_breaking_drift: true
+  quarantine_on_malformed_row: true
+sources:
+  erp_customers_csv:
+    dataset: erp_customers
+    format: csv
+    primary_key: [customer_id]
+    columns:
+      - {name: customer_id, type: string, nullable: false}
+      - {name: tax_id, type: string, nullable: false}
+      - {name: legal_name, type: string, nullable: false}
+      - {name: fiscal_address, type: string, nullable: true}
+      - {name: postal_code, type: string, nullable: true}
+      - {name: contact_email, type: email, nullable: true}
+      - {name: credit_limit, type: decimal_18_4, nullable: true}
+      - {name: updated_at, type: iso_date, nullable: false}
+  crm_accounts_rest:
+    dataset: crm_accounts
+    format: json
+    primary_key: [account_id]
+    columns:
+      - {name: account_id, type: string, nullable: false}
+      - {name: tax_id, type: string, nullable: true}
+      - {name: legal_name, type: string, nullable: false}
+      - {name: contact_email, type: email, nullable: true}
+      - {name: phone, type: string, nullable: true}
+      - {name: fiscal_address, type: string, nullable: true}
+      - {name: postal_code, type: string, nullable: true}
+      - {name: credit_limit, type: decimal_18_4, nullable: true}
+      - {name: updated_at, type: iso_date, nullable: false}
+  support_sheet_csv:
+    dataset: support_sheet
+    format: csv
+    primary_key: [ticket_account_id]
+    columns:
+      - {name: ticket_account_id, type: string, nullable: false}
+      - {name: legal_name, type: string, nullable: false}
+      - {name: contact_email, type: email, nullable: true}
+      - {name: phone, type: string, nullable: true}
+      - {name: postal_code, type: string, nullable: true}
+      - {name: updated_at, type: iso_date, nullable: false}
