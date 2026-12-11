@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "legacy-connector-entity-resolution-kit"
+version = "0.1.0"
+description = "Open-Core resilient legacy connectors, ODCS v3.1 schema drift quarantine, and reversible MDM entity resolution kit."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+    "fastapi==0.165.2",
+    "pydantic==2.14.4",
+    "PyYAML==6.0.4",
+    "typer==0.29.3",
+    "uvicorn==0.56.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.29.0",
+    "hypothesis==6.170.34",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "types-PyYAML==6.0.12.20261206",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lce_kit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+warn_unreachable = true
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

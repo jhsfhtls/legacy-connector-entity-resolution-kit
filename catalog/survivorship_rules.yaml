@@ -1,0 +1,40 @@
+version: 1.0.0
+thresholds:
+  t_low: 0.55
+  t_high: 0.85
+
+legal_suffixes:
+  - ltda
+  - sa
+  - s/a
+  - s.a.
+  - me
+  - epp
+  - eireli
+  - s/s
+
+fellegi_sunter_weights:
+  tax_id_root:
+    match_weight: 0.45
+    mismatch_penalty: -0.35
+  legal_name_jw:
+    match_weight: 0.25
+    mismatch_penalty: -0.15
+  token_jaccard:
+    match_weight: 0.15
+    mismatch_penalty: -0.10
+  email_domain:
+    match_weight: 0.10
+    mismatch_penalty: -0.05
+  postal_address:
+    match_weight: 0.15
+    mismatch_penalty: -0.05
+
+source_priority:
+  tax_id: [erp_customers_csv, crm_accounts_rest, support_sheet_csv]
+  legal_name: [erp_customers_csv, crm_accounts_rest, support_sheet_csv]
+  fiscal_address: [erp_customers_csv, crm_accounts_rest, support_sheet_csv]
+  postal_code: [erp_customers_csv, crm_accounts_rest, support_sheet_csv]
+  credit_limit: [erp_customers_csv, crm_accounts_rest]
+  contact_email: [crm_accounts_rest, support_sheet_csv, erp_customers_csv]
+  phone: [crm_accounts_rest, support_sheet_csv, erp_customers_csv]
