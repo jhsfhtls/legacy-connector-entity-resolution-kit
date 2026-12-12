@@ -20,6 +20,13 @@ from lce_kit.connectors import (
     UnstableRestCrmConnector,
     export_safe_csv,
 )
+from lce_kit.evals import (
+    BenchmarkDataset,
+    BenchmarkThresholds,
+    ErBenchmarkReport,
+    ErBenchmarkSuite,
+    build_er_benchmark_dataset,
+)
 from lce_kit.resolution import (
     GENESIS_HASH,
     BlockingStats,
@@ -75,6 +82,8 @@ __all__ = [
     "GENESIS_HASH",
     "AuthRefreshExhaustedError",
     "BatchCommitResult",
+    "BenchmarkDataset",
+    "BenchmarkThresholds",
     "BlockingStats",
     "CanonicalSourceRecord",
     "CheckpointConflictError",
@@ -101,6 +110,8 @@ __all__ = [
     "EncodingDecodeError",
     "EncodingGuard",
     "EntityResolutionEngine",
+    "ErBenchmarkReport",
+    "ErBenchmarkSuite",
     "FaultInjectionPlan",
     "FeatureWeight",
     "FellegiSunterScorer",
@@ -130,6 +141,7 @@ __all__ = [
     "UnsafeClientPathError",
     "UnstableRestCrmConnector",
     "__version__",
+    "build_er_benchmark_dataset",
     "export_safe_csv",
     "record_key",
     "wrap_untrusted_data",

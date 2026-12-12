@@ -87,43 +87,56 @@ class MergeAuditLedger:
         )
         return entry_hash
 
+    def _write_single_merge(
+        self, golden: GoldenRecord, members: Sequence[CanonicalSourceRecord], now: str
+    ) -> str:
+        for rec in members:
+            self._conn.execute(
+                "INSERT INTO source_snapshots (record_key, source_id, source_record_id, "
+                "payload_json, neutralized_fields_json, detected_encoding, cluster_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(record_key) DO UPDATE SET cluster_id = excluded.cluster_id",
+                (
+                    record_key(rec), rec.source_id, rec.source_record_id,
+                    json.dumps(rec.payload, sort_keys=True, ensure_ascii=False),
+                    json.dumps(list(rec.neutralized_fields)),
+                    rec.detected_encoding, golden.cluster_id,
+                ),
+            )
+        self._conn.execute(
+            "INSERT INTO golden_clusters (cluster_id, member_keys_json, attributes_json, "
+            "field_lineage_json, status, updated_at_utc) VALUES (?, ?, ?, ?, 'active', ?) "
+            "ON CONFLICT(cluster_id) DO UPDATE SET "
+            "member_keys_json = excluded.member_keys_json, "
+            "attributes_json = excluded.attributes_json, "
+            "field_lineage_json = excluded.field_lineage_json, "
+            "status = 'active', updated_at_utc = excluded.updated_at_utc",
+            (
+                golden.cluster_id, json.dumps(list(golden.member_keys)),
+                json.dumps(golden.attributes, sort_keys=True, ensure_ascii=False),
+                json.dumps(golden.field_lineage, sort_keys=True), now,
+            ),
+        )
+        return self._append_chain(
+            "MERGE", golden.cluster_id,
+            {"member_keys": list(golden.member_keys), "lineage": golden.field_lineage},
+        )
+
     def record_merge(
         self, golden: GoldenRecord, members: Sequence[CanonicalSourceRecord]
     ) -> str:
         """Persist source snapshots, active GoldenRecord, and MERGE hash-chain entry."""
         now = _now_iso()
         with self._conn:
-            for rec in members:
-                self._conn.execute(
-                    "INSERT INTO source_snapshots (record_key, source_id, source_record_id, "
-                    "payload_json, neutralized_fields_json, detected_encoding, cluster_id) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?) "
-                    "ON CONFLICT(record_key) DO UPDATE SET cluster_id = excluded.cluster_id",
-                    (
-                        record_key(rec), rec.source_id, rec.source_record_id,
-                        json.dumps(rec.payload, sort_keys=True, ensure_ascii=False),
-                        json.dumps(list(rec.neutralized_fields)),
-                        rec.detected_encoding, golden.cluster_id,
-                    ),
-                )
-            self._conn.execute(
-                "INSERT INTO golden_clusters (cluster_id, member_keys_json, attributes_json, "
-                "field_lineage_json, status, updated_at_utc) VALUES (?, ?, ?, ?, 'active', ?) "
-                "ON CONFLICT(cluster_id) DO UPDATE SET "
-                "member_keys_json = excluded.member_keys_json, "
-                "attributes_json = excluded.attributes_json, "
-                "field_lineage_json = excluded.field_lineage_json, "
-                "status = 'active', updated_at_utc = excluded.updated_at_utc",
-                (
-                    golden.cluster_id, json.dumps(list(golden.member_keys)),
-                    json.dumps(golden.attributes, sort_keys=True, ensure_ascii=False),
-                    json.dumps(golden.field_lineage, sort_keys=True), now,
-                ),
-            )
-            return self._append_chain(
-                "MERGE", golden.cluster_id,
-                {"member_keys": list(golden.member_keys), "lineage": golden.field_lineage},
-            )
+            return self._write_single_merge(golden, members, now)
+
+    def record_merges_batch(
+        self, items: Sequence[tuple[GoldenRecord, Sequence[CanonicalSourceRecord]]]
+    ) -> list[str]:
+        """Persist multiple GoldenRecords and MERGE chain entries in one ACID transaction."""
+        now = _now_iso()
+        with self._conn:
+            return [self._write_single_merge(golden, members, now) for golden, members in items]
 
     def unmerge(self, cluster_id: str, *, reason: str = "steward_unmerge") -> UnmergeResult:
         """Restore exact pre-merge source records and append UNMERGE hash-chain entry."""
