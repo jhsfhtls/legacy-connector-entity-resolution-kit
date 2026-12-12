@@ -62,6 +62,7 @@ from lce_kit.schema_drift import (
     SchemaDriftQuarantineGate,
     SourceContract,
 )
+from lce_kit.sdk import LegacyEntityResolutionKit
 from lce_kit.shield import (
     ClientPathShield,
     CsvFormulaNeutralizer,
@@ -121,6 +122,7 @@ __all__ = [
     "HostilePayloadError",
     "LceSecurityError",
     "LedgerIntegrityError",
+    "LegacyEntityResolutionKit",
     "LocaleSafeDecimalParser",
     "MatchDecision",
     "MergeAuditLedger",

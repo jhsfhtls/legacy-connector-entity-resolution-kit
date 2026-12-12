@@ -28,6 +28,10 @@ dev = [
     "types-PyYAML==6.0.12.20261206",
 ]
 
+[project.scripts]
+lce = "lce_kit.cli:main"
+lce-mcp = "lce_kit.mcp.server:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/lce_kit"]
 
