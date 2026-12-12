@@ -53,9 +53,10 @@ class EntityResolutionEngine:
 
         by_key = {record_key(r): r for r in records}
         golden_records = self._survivorship.build_clusters(records, auto_merges)
-        for golden in golden_records:
-            members = [by_key[k] for k in golden.member_keys]
-            self._ledger.record_merge(golden, members)
+        if golden_records:
+            self._ledger.record_merges_batch(
+                [(g, [by_key[k] for k in g.member_keys]) for g in golden_records]
+            )
 
         return ResolutionRunResult(
             blocking_stats=stats, decisions=tuple(decisions),

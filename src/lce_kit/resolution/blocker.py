@@ -18,10 +18,14 @@ def normalize_legal_name(name: str | None, legal_suffixes: Sequence[str]) -> str
     if not name:
         return ""
     folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
-    tokens = _NON_ALNUM_RE.sub(" ", folded.lower()).split()
     suffix_set = {s.replace(".", "").replace("/", "").lower() for s in legal_suffixes}
-    filtered = [t for t in tokens if t not in suffix_set]
-    return " ".join(filtered)
+    cleaned_tokens: list[str] = []
+    for raw_tok in folded.lower().split():
+        compact = _NON_ALNUM_RE.sub("", raw_tok)
+        if not compact or compact in suffix_set:
+            continue
+        cleaned_tokens.extend(_NON_ALNUM_RE.sub(" ", raw_tok).split())
+    return " ".join(t for t in cleaned_tokens if t not in suffix_set)
 
 
 def normalize_tax_root(tax_id: str | None) -> str:
